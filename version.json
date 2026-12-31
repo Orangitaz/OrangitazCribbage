@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
-  "notes": "Shows who played each card in the pile, and an end-of-game recap of where each player's points came from",
+  "version": "1.8.1",
+  "notes": "New setting to turn off the wait after discarding to the crib (the undo window)",
   "url": "https://github.com/Orangitaz/OrangitazCribbage/releases/latest"
 }

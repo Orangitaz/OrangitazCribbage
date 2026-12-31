@@ -622,7 +622,7 @@ const blankSeats=n=>Array.from({length:n},()=>[]);
 const bridge=()=>typeof AndroidBridge!=='undefined'?AndroidBridge:null;
 
 /* settings + stats storage */
-const DEFAULTS={mode:'2',level:'normal',target:121,muggins:false,fast:false,sound:true,haptics:true,keepAwake:true,fourColor:false,large:false};
+const DEFAULTS={mode:'2',level:'normal',target:121,muggins:false,fast:false,undoWait:true,sound:true,haptics:true,keepAwake:true,fourColor:false,large:false};
 function loadSettings(){
   const d={...DEFAULTS};
   try{
@@ -630,7 +630,7 @@ function loadSettings(){
     if(['easy','normal','hard'].includes(s.level))d.level=s.level;
     if(s.target===61||s.target===121)d.target=s.target;
     if(isMode(s.mode))d.mode=s.mode;
-    for(const k of['muggins','fast','sound','haptics','keepAwake','fourColor','large'])if(typeof s[k]==='boolean')d[k]=s[k];
+    for(const k of['muggins','fast','undoWait','sound','haptics','keepAwake','fourColor','large'])if(typeof s[k]==='boolean')d[k]=s[k];
   }catch(e){}
   return d;
 }
@@ -961,7 +961,7 @@ async function round(A,resume){
       idx=await A(humanDiscard());
       G.phase='confirm';
       status(`Sending ${idx.map(i=>fmt(G.hands[0][i])).join(' and ')} to ${cribOwner()} crib…`);
-      if(await A(undoWindow()))break;
+      if(!settings.undoWait||await A(undoWindow()))break;
       G.phase='discard';status(discardMsg());render();
     }
     const mineD=idx.map(i=>G.hands[0][i]);
@@ -1151,6 +1151,7 @@ function openMenu(){
     ${chk('soundChk',settings.sound,'Sounds')}
     ${chk('hapChk',settings.haptics,'Vibration')}
     ${chk('fastChk',settings.fast,'Skip animations (faster NPC)')}
+    ${chk('undoChk',settings.undoWait,'Wait a few seconds after discarding so I can undo')}
     ${bridge()?chk('awakeChk',settings.keepAwake,'Keep the screen on while playing'):''}
     <button class="opt" id="mStats">Stats</button>
     ${G?`<button class="opt" id="mHome">Main screen${G.phase==='over'?'':' (game is saved)'}</button><button class="opt" id="mNew">New game</button>`:''}
@@ -1162,7 +1163,7 @@ function openMenu(){
   P.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{settings.target=+b.dataset.tg;saveSettings();openMenu()});
   const bind=(id,key,after)=>{const e=$(id);if(e)e.onchange=ev=>{settings[key]=ev.target.checked;saveSettings();applySettings();if(after)after()}};
   bind('mugChk','muggins',()=>{if(G)G.muggins=settings.muggins;if(G&&G.phase!=='start')render()});
-  bind('fourChk','fourColor');bind('largeChk','large');bind('soundChk','sound');bind('hapChk','haptics');bind('fastChk','fast');bind('awakeChk','keepAwake');
+  bind('fourChk','fourColor');bind('largeChk','large');bind('soundChk','sound');bind('hapChk','haptics');bind('fastChk','fast');bind('undoChk','undoWait');bind('awakeChk','keepAwake');
   $('mStats').onclick=()=>openStats();
   $('mClose').onclick=closeMenu;
   if(G)$('mHome').onclick=goHome;
@@ -1226,7 +1227,7 @@ window.cribBack=function(){
 
 /* ---------- updates ---------- */
 // Do not edit by hand: scripts/release.sh sets APP_VERSION and version.json together.
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.8.1';
 const VERSION_URL='https://raw.githubusercontent.com/Orangitaz/OrangitazCribbage/main/version.json';
 const RELEASES_URL='https://github.com/Orangitaz/OrangitazCribbage/releases/latest';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
